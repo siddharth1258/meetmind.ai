@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeetMind AI — Meeting Notes in Seconds</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --text: #f0eff8;
+    --muted: #8b8a9e;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: rgba(10,10,15,0.9); backdrop-filter: blur(16px); z-index: 100; }
+  .logo { font-family: 'DM Serif Display', serif; font-size: 1.3rem; display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
+  .logo-icon { width: 30px; height: 30px; background: var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .btn { padding: 9px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; border: 1px solid var(--border2); background: transparent; color: var(--text); }
+  .btn:hover { background: var(--surface2); }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-accent:hover { opacity: 0.87; background: var(--accent); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8rem 2rem 4rem; position: relative; }
+  .glow { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); width: 700px; height: 400px; background: radial-gradient(ellipse, rgba(124,106,247,0.15) 0%, transparent 70%); pointer-events: none; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(124,106,247,0.12); border: 1px solid rgba(124,106,247,0.3); color: var(--accent2); font-size: 13px; padding: 6px 16px; border-radius: 100px; margin-bottom: 2rem; animation: fu 0.6s ease both; }
+  h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2.8rem, 7vw, 5rem); line-height: 1.1; max-width: 820px; margin-bottom: 1.5rem; animation: fu 0.6s 0.1s ease both; }
+  h1 em { font-style: italic; color: var(--accent2); }
+  .hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 500px; line-height: 1.7; margin-bottom: 2.5rem; animation: fu 0.6s 0.2s ease both; }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; animation: fu 0.6s 0.3s ease both; }
+  .btn-big { padding: 14px 34px; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .btn-big-accent { background: var(--accent); color: #fff; border: none; }
+  .btn-big-accent:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-big-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border2); }
+  .btn-big-ghost:hover { color: var(--text); }
+  .stats { display: flex; gap: 3rem; margin-top: 4rem; animation: fu 0.6s 0.4s ease both; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 2rem; }
+  .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  /* HOW IT WORKS */
+  .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .stag { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent2); margin-bottom: 1rem; }
+  .stitle { font-family: 'DM Serif Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 1rem; max-width: 600px; }
+  .ssub { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 480px; margin-bottom: 3rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; transition: border-color 0.2s; }
+  .card:hover { border-color: var(--border2); }
+  .card-icon { width: 44px; height: 44px; background: rgba(124,106,247,0.12); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 1rem; }
+  .card-title { font-weight: 500; margin-bottom: 8px; }
+  .card-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* APP */
+  .app-wrap { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5rem 2rem; scroll-margin-top: 64px; }
+  .app-box { max-width: 860px; margin: 0 auto; }
+  .app-title { font-family: 'DM Serif Display', serif; font-size: 2rem; text-align: center; margin-bottom: 0.5rem; }
+  .app-sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 2rem; }
+
+  .tabs { display: flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 5px; margin-bottom: 1.5rem; gap: 4px; }
+  .tab { flex: 1; padding: 10px; border-radius: 8px; text-align: center; font-size: 13px; color: var(--muted); cursor: pointer; border: none; background: none; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .tab.active { background: var(--surface); color: var(--text); border: 1px solid var(--border2); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.6; resize: vertical; min-height: 180px; outline: none; transition: border-color 0.2s; }
+  textarea:focus { border-color: var(--accent); }
+  .helper { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .sample-btn { background: none; border: none; color: var(--accent2); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: underline; padding: 0; margin-top: 8px; display: block; }
+
+  .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 1.25rem 0; }
+  .chk-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 14px; transition: border-color 0.2s; }
+  .chk-opt:hover { border-color: var(--border2); }
+  .chk-opt input { accent-color: var(--accent); width: 16px; height: 16px; min-width: 16px; cursor: pointer; }
+
+  .gen-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; margin-top: 8px; }
+  .gen-btn:hover { opacity: 0.87; }
+  .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .res-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .res-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .copy-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 11px; color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif; text-transform: none; letter-spacing: 0; font-weight: 400; transition: background 0.2s; }
+  .copy-btn:hover { background: rgba(255,255,255,0.1); }
+  .res-text { font-size: 14px; line-height: 1.75; color: var(--text); }
+  .action-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .action-row:last-child { border-bottom: none; }
+  .pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; white-space: nowrap; }
+  .p-urgent { background: rgba(248,113,113,0.15); color: var(--red); }
+  .p-normal { background: rgba(124,106,247,0.15); color: var(--accent2); }
+  .p-low { background: rgba(74,222,128,0.12); color: var(--green); }
+  .action-task { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .action-meta { font-size: 12px; color: var(--muted); }
+  .email-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+  .email-row { display: flex; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+  .email-key { color: var(--muted); min-width: 55px; }
+  .email-val { color: var(--text); font-weight: 500; }
+  .email-body { font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-line; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+  .loader { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; padding: 2rem 0; justify-content: center; }
+  .dots { display: flex; gap: 5px; }
+  .dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: pulse 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+  /* PRICING */
+  .pricing-wrap { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; text-align: center; scroll-margin-top: 64px; }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 3rem; text-align: left; }
+  .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; position: relative; }
+  .pcard.featured { border-color: var(--accent); }
+  .pbadge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 14px; border-radius: 100px; white-space: nowrap; }
+  .pplan { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .pamount { font-family: 'DM Serif Display', serif; font-size: 3rem; line-height: 1; margin-bottom: 4px; }
+  .pper { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+  .pfeat { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+  .pfeat::before { content: '✓'; color: var(--green); font-weight: 700; }
+  .pbtn { width: 100%; border: 1px solid var(--border2); background: transparent; color: var(--text); padding: 12px; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 1.5rem; transition: background 0.2s; }
+  .pbtn:hover { background: rgba(255,255,255,0.05); }
+  .pbtn.featured { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pbtn.featured:hover { opacity: 0.87; }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--accent2); text-decoration: none; }
+
+  @keyframes fu { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  @media(max-width:600px){ .stats{gap:1.5rem} .chk-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">
+    <span class="logo-icon">🧠</span> MeetMind AI
+  </a>
+  <div style="display:flex;gap:10px">
+    <button class="btn" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Pricing</button>
+    <button class="btn btn-accent" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">Try Free →</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="glow"></div>
+  <div class="badge">✦ No signup required — try instantly</div>
+  <h1>Turn any meeting into<br><em>instant action.</em></h1>
+  <p class="hero-sub">Paste your meeting transcript and get a clean summary, action items with owners, and a ready-to-send follow-up email — in 10 seconds.</p>
+  <div class="hero-btns">
+    <button class="btn-big btn-big-accent" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">Try it free — no signup →</button>
+    <button class="btn-big btn-big-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">See pricing</button>
+  </div>
+  <div class="stats">
+    <div><div class="stat-num">30 min</div><div class="stat-lbl">saved per meeting</div></div>
+    <div><div class="stat-num">10 sec</div><div class="stat-lbl">to generate notes</div></div>
+    <div><div class="stat-num">$0</div><div class="stat-lbl">to get started</div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="stag">How it works</div>
+  <div class="stitle">Three steps, zero effort</div>
+  <div class="ssub">No learning curve. Just paste and go.</div>
+  <div class="grid3">
+    <div class="card"><div class="card-icon">📋</div><div class="card-title">1. Paste transcript</div><div class="card-desc">Copy your meeting transcript from Zoom, Teams, Google Meet, or any recorder and paste it in.</div></div>
+    <div class="card"><div class="card-icon">⚡</div><div class="card-title">2. AI processes it</div><div class="card-desc">Our AI reads the full conversation and extracts what matters — decisions, tasks, owners, deadlines.</div></div>
+    <div class="card"><div class="card-icon">📤</div><div class="card-title">3. Copy & share</div><div class="card-desc">Get clean notes, action items and a follow-up email. Copy and send in one click.</div></div>
+  </div>
+</section>
+
+<!-- APP TOOL -->
+<section class="app-wrap" id="app">
+  <div class="app-box">
+    <div class="app-title">Try MeetMind free</div>
+    <div class="app-sub">No account needed. Just paste and go.</div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="goTab(0)">① Paste Transcript</button>
+      <button class="tab" id="tab1" onclick="goTab(1)">② Choose Outputs</button>
+      <button class="tab" id="tab2" onclick="goTab(2)">③ Results</button>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="panel active" id="panel0">
+      <div class="helper">Paste your meeting transcript below</div>
+      <textarea id="transcript" placeholder="John: Let's align on the Q3 roadmap...
+Sarah: I can have designs ready by Thursday...
+Mark: I'll get budget approved by Friday..."></textarea>
+      <button class="sample-btn" onclick="loadSample()">📋 Load a sample transcript to try</button>
+      <button class="gen-btn" style="margin-top:1rem" onclick="goTab(1)">Choose outputs →</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="panel" id="panel1">
+      <div class="helper">What do you want generated?</div>
+      <div class="chk-grid">
+        <label class="chk-opt"><input type="checkbox" id="o-summary" checked> 📋 Meeting Summary</label>
+        <label class="chk-opt"><input type="checkbox" id="o-actions" checked> ✅ Action Items</label>
+        <label class="chk-opt"><input type="checkbox" id="o-email" checked> 📧 Follow-up Email</label>
+        <label class="chk-opt"><input type="checkbox" id="o-decisions"> 💡 Key Decisions</label>
+      </div>
+      <button class="gen-btn" onclick="generate()">✦ Generate with AI</button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="panel" id="panel2">
+      <div id="loader" class="loader" style="display:none">
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        AI is reading your meeting...
+      </div>
+      <div id="results"></div>
+      <button class="gen-btn" style="background:transparent;border:1px solid var(--border2);color:var(--text);display:none" id="restart-btn" onclick="restart()">← Start over</button>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-wrap" id="pricing">
+  <div class="stag" style="text-align:center">Pricing</div>
+  <div class="stitle" style="max-width:100%;text-align:center">Simple, honest pricing</div>
+  <div class="ssub" style="max-width:100%;text-align:center;margin-bottom:0">Start free. Upgrade when you need more.</div>
+  <div class="pgrid">
+    <div class="pcard">
+      <div class="pplan">Free</div>
+      <div class="pamount">$0</div>
+      <div class="pper">forever</div>
+      <div class="pfeat">5 meetings per day</div>
+      <div class="pfeat">Summary + action items</div>
+      <div class="pfeat">Follow-up email</div>
+      <button class="pbtn" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">Start free</button>
+    </div>
+    <div class="pcard featured">
+      <div class="pbadge">Most popular</div>
+      <div class="pplan">Pro</div>
+      <div class="pamount">$19</div>
+      <div class="pper">per user / month</div>
+      <div class="pfeat">Unlimited meetings</div>
+      <div class="pfeat">All output types</div>
+      <div class="pfeat">Priority processing</div>
+      <div class="pfeat">Email export</div>
+      <button class="pbtn featured" onclick="alert('Stripe coming soon! Email us: hello@meetmind.ai')">Get Pro →</button>
+    </div>
+    <div class="pcard">
+      <div class="pplan">Team</div>
+      <div class="pamount">$49</div>
+      <div class="pper">up to 5 users / month</div>
+      <div class="pfeat">Everything in Pro</div>
+      <div class="pfeat">Team dashboard</div>
+      <div class="pfeat">Shared templates</div>
+      <button class="pbtn" onclick="alert('Email us: hello@meetmind.ai')">Contact us</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built with ❤️ using Claude AI &nbsp;·&nbsp; <a href="#">Privacy</a> &nbsp;·&nbsp; <a href="#">Terms</a></p>
+  <p style="margin-top:8px">© 2026 MeetMind AI</p>
+</footer>
+
+<script>
+const SAMPLE = `John: Alright team, let's kick off. We need to finalize the Q3 product roadmap today.
+Sarah: I think the mobile app redesign should be our top priority. User complaints are up 40%.
+John: Agreed. Sarah, can you lead the redesign? What's your timeline?
+Sarah: I can have the wireframes ready by next Thursday the 15th.
+Mark: We also need budget approval for two new hires — one UI designer and one backend engineer.
+John: Mark, can you prepare the budget proposal and send to the CFO by end of this week?
+Mark: Absolutely. I'll loop in HR to start the job descriptions in parallel.
+Sarah: Also — the client demo with Acme Corp is on the 22nd. We need a working prototype before that.
+John: That's the top priority then. I'll personally review the prototype on the 18th.
+Mark: I'll tell the dev team to clear their calendar for this sprint.
+John: Perfect. Let's sync again Monday 9am. Sarah — can you send out the meeting notes to everyone?
+Sarah: On it.`;
+
+function goTab(i) {
+  if (i === 1 && !document.getElementById('transcript').value.trim()) {
+    document.getElementById('transcript').focus();
+    return;
+  }
+  document.querySelectorAll('.panel').forEach((p, idx) => p.classList.toggle('active', idx === i));
+  document.querySelectorAll('.tab').forEach((t, idx) => t.classList.toggle('active', idx === i));
+}
+
+function loadSample() {
+  document.getElementById('transcript').value = SAMPLE;
+}
+
+function restart() {
+  document.getElementById('transcript').value = '';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('restart-btn').style.display = 'none';
+  goTab(0);
+}
+
+async function generate() {
+  const transcript = document.getElementById('transcript').value.trim();
+  if (!transcript) return;
+
+  goTab(2);
+  document.getElementById('loader').style.display = 'flex';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('restart-btn').style.display = 'none';
+
+  const options = {
+    summary: document.getElementById('o-summary').checked,
+    actions: document.getElementById('o-actions').checked,
+    email: document.getElementById('o-email').checked,
+    decisions: document.getElementById('o-decisions').checked
+  };
+
+  try {
+    // Calls OUR backend — customer never needs an API key!
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript, options })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong');
+
+    renderResults(data.result, options);
+  } catch (e) {
+    document.getElementById('loader').style.display = 'none';
+    document.getElementById('results').innerHTML = `<div style="color:var(--red);font-size:14px;padding:1rem;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:10px;">❌ ${e.message}</div>`;
+    document.getElementById('restart-btn').style.display = 'block';
+  }
+}
+
+function renderResults(data, options) {
+  document.getElementById('loader').style.display = 'none';
+  let html = '';
+
+  if (options.summary && data.summary) {
+    html += block('📋 Meeting Summary', data.summary, `<div class="res-text">${data.summary}</div>`);
+  }
+  if (options.actions && data.actions?.length) {
+    const rows = data.actions.map(a => {
+      const pc = a.priority === 'urgent' ? 'p-urgent' : a.priority === 'low' ? 'p-low' : 'p-normal';
+      return `<div class="action-row">
+        <span class="pill ${pc}">${a.priority || 'normal'}</span>
+        <div>
+          <div class="action-task">${a.task}</div>
+          <div class="action-meta">👤 ${a.owner || '—'} &nbsp; 📅 ${a.deadline || 'TBD'}</div>
+        </div>
+      </div>`;
+    }).join('');
+    html += block(`✅ Action Items (${data.actions.length})`, data.actions.map(a=>`${a.task} — ${a.owner} by ${a.deadline}`).join('\n'), rows);
+  }
+  if (options.decisions && data.decisions?.length) {
+    const rows = data.decisions.map(d => `<div class="action-row"><span style="color:var(--green);font-size:16px">✓</span><span class="res-text">${d}</span></div>`).join('');
+    html += block('💡 Key Decisions', data.decisions.join('\n'), rows);
+  }
+  if (options.email && data.email) {
+    const inner = `<div class="email-box">
+      <div class="email-row"><span class="email-key">Subject:</span><span class="email-val">${data.email.subject}</span></div>
+      <div class="email-body">${data.email.body}</div>
+    </div>`;
+    html += block('📧 Follow-up Email', `Subject: ${data.email.subject}\n\n${data.email.body}`, inner);
+  }
+
+  document.getElementById('results').innerHTML = html;
+  document.getElementById('restart-btn').style.display = 'block';
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.text);
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+  });
+}
+
+function block(label, copyText, inner) {
+  return `<div class="res-block">
+    <div class="res-label">
+      ${label}
+      <button class="copy-btn" data-text="${copyText.replace(/"/g,'&quot;')}">Copy</button>
+    </div>
+    ${inner}
+  </div>`;
+}
+</script>
+</body>
+</html>
